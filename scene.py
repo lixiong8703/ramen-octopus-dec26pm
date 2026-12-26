@@ -50,14 +50,16 @@ def bowl(cv, cx, cy, s=1.0, toppings=True, variant=0):
     cv.polygon([(cx - 42 * s, cy + 66 * s), (cx + 42 * s, cy + 66 * s),
                 (cx + 34 * s, cy + 88 * s), (cx - 34 * s, cy + 88 * s)], INDIGO_DK)
     # body: layered half-ellipses clipped by rim line via polygon-ish stack
+    body_col = (INDIGO, (38, 92, 96), INDIGO, (128, 52, 56))[variant % 4]
+    body_dk = (INDIGO_DK, (28, 68, 72), INDIGO_DK, (96, 38, 44))[variant % 4]
     for i in range(28, -1, -1):
         t = i / 28
         ry = 74 * s * math.sin(math.acos(min(1.0, t))) if t < 1 else 0
-        col = INDIGO if i % 7 else CREAM
+        col = body_col if i % 7 else CREAM
         cv.ellipse(cx, cy + 74 * s * t, (118 - 46 * t * t) * s, max(3, ry * 0.34),
                    col)
-    cv.ellipse(cx, cy + 30 * s, 84 * s, 40 * s, INDIGO)
-    cv.ellipse(cx, cy + 44 * s, 62 * s, 26 * s, INDIGO_DK, alpha=0.55)
+    cv.ellipse(cx, cy + 30 * s, 84 * s, 40 * s, body_col)
+    cv.ellipse(cx, cy + 44 * s, 62 * s, 26 * s, body_dk, alpha=0.55)
     # red band + dots on body
     cv.ring(cx, cy + 6 * s, 112 * s, 30 * s, 7 * s, RED, a0=18, a1=162)
     for dx in (-64, -32, 0, 32, 64):
@@ -308,12 +310,12 @@ def draw():
         cv.circle(ex + 4, 434, 3.5, WHITE, alpha=0.9)
         cv.ring(ex, 402, 34, 38, 9, INK, a0=200, a1=340)
     # focused brows, gently angled down toward centre (busy, not angry)
-    cv.thick_path([(410, 342), (448, 350), (482, 356)], 10, 9, INK)
-    cv.thick_path([(614, 342), (576, 350), (542, 356)], 10, 9, INK)
-    # cheerful open grin, tongue out in concentration (no fang)
-    cv.ellipse(512, 484, 46, 28, INK)
-    cv.ellipse(512, 480, 41, 23, (128, 40, 44))
-    cv.rect(486, 460, 52, 9, WHITE)
+    cv.thick_path([(410, 346), (448, 350), (482, 352)], 10, 9, INK)
+    cv.thick_path([(614, 346), (576, 350), (542, 352)], 10, 9, INK)
+    # calm focused smile, smaller mouth
+    cv.ellipse(512, 486, 37, 22, INK)
+    cv.ellipse(512, 483, 32, 18, (128, 40, 44))
+    cv.rect(492, 468, 40, 8, WHITE)
     cv.ellipse(512, 496, 23, 10, (244, 130, 140))
     # sweat / effort drops
     for x, y in ((330, 330), (694, 330), (352, 268)):
@@ -331,9 +333,12 @@ def draw():
     cv.circle(512, 272, 31, RED)
     cv.ellipse(500, 260, 11, 8, (240, 120, 110), alpha=0.8)
     # knot + fluttering tails on the right
-    cv.circle(682, 318, 22, INK)
-    cv.circle(682, 318, 17, WHITE)
-    cv.circle(682, 318, 7, RED)
+    # plain cloth knot: two overlapping white lobes, no target motif
+    cv.ellipse(676, 306, 20, 15, INK)
+    cv.ellipse(676, 306, 16, 11, WHITE)
+    cv.ellipse(690, 330, 19, 14, INK)
+    cv.ellipse(690, 330, 15, 10, WHITE)
+    cv.thick_path([(664, 318), (696, 320)], 7, 7, RED)
 
     # ---------- counter front + foreground bowls ----------
     cv.polygon([(0, 812), (1024, 812), (1024, 1024), (0, 1024)], WOOD)
@@ -371,21 +376,27 @@ def draw():
     cv.thick_path([(238, 346), (206, 402)], 16, 12, (168, 108, 62))
     cv.thick_path([(238, 346), (206, 402)], 6, 5, (205, 150, 96))
     tip(cv, 228, 356, 19)
-    # noodle strand flying in an arc to the left serving bowl
-    fly = bezier((206, 396), (150, 560), (190, 700), (252, 742), n=40)
-    cv.thick_path(fly, 6, 5, NOODLE, alpha=0.95)
-    cv.thick_path([(x + 9, y + 4) for x, y in fly], 5, 4, NOODLE, alpha=0.8)
+    # arm-tip curl wrapping over the handle = visible grip
+    cv.circle(240, 366, 11, INK)
+    cv.circle(240, 366, 8, CORAL)
+    cv.circle(218, 348, 10, INK)
+    cv.circle(218, 348, 7, CORAL_LT)
 
     # 2 ladle raised from the pot, broth streaming back (tip 252,552)
     cv.thick_path([(262, 540), (222, 606)], 17, 13, (168, 108, 62))
     cv.thick_path([(262, 540), (222, 606)], 6, 5, (205, 150, 96))
-    for dx in (-8, 2, 12):  # broth dripping from ladle into the pot
-        cv.thick_path([(216 + dx, 622), (214 + dx, 652)], 4.5, 3, BROTH)
+    for dx in (-10, 0, 10):  # clear golden broth stream back into the pot
+        cv.thick_path([(214 + dx, 620), (212 + dx, 656)], 6, 4, BROTH)
+        cv.circle(212 + dx, 660, 5, GOLD)
     cv.ellipse(216, 610, 34, 22, STEEL_DK)
     cv.ellipse(216, 605, 30, 18, STEEL)
     cv.ellipse(216, 603, 23, 13, BROTH)
     cv.ellipse(208, 599, 9, 5, GOLD)
     tip(cv, 252, 552, 18)
+    cv.circle(264, 562, 11, INK)   # grip curl over the ladle handle
+    cv.circle(264, 562, 8, CORAL)
+    cv.circle(242, 542, 10, INK)
+    cv.circle(242, 542, 7, CORAL_LT)
 
     # 3 serving bowl left (tip 252,762)
     bowl(cv, 252, 736, 0.72, variant=1)
@@ -433,8 +444,8 @@ def draw():
     cv.rounded_rect(651, 704, 28, 26, 6, INK)
     cv.rounded_rect(651, 754, 28, 26, 5, CREAM)
     cv.rect(657, 764, 16, 5, RED, alpha=0.85)
-    for dx, dy in ((-44, 84), (-30, 100), (-14, 92), (-2, 108), (-38, 116),
-                   (-22, 128), (-34, 140)):
+    for dx, dy in ((-40, 84), (-26, 100), (-12, 92), (-24, 116), (-36, 128),
+                   (-18, 140), (-28, 154), (-20, 168)):
         cv.circle(664 + dx, 812 + dy - 84, 4.5, (214, 84, 52))
     tip(cv, 664, 812, 17)
 
