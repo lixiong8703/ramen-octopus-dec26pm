@@ -76,8 +76,8 @@ def bowl(cv, cx, cy, s=1.0, toppings=True, variant=0):
         cv.thick_path(pts, 8 * s, 8 * s, NOODLE)
         cv.thick_path([(x, y - 2.4 * s) for x, y in pts], 3 * s, 3 * s,
                       (255, 240, 190))
-    # chashu slices
-    for dx, dy in ((-58, 8), (-30, 16)):
+    # chashu slices (count varies by variant so bowls are not clones)
+    for dx, dy in ((-58, 8), (-30, 16), (-2, 20))[:2 + (variant % 2)]:
         cv.ellipse(cx + dx * s, cy + dy * s, 27 * s, 13 * s, (196, 120, 86))
         cv.ellipse(cx + dx * s, cy + dy * s, 17 * s, 8 * s, (226, 162, 118))
         cv.ellipse(cx + dx * s, cy + dy * s, 8 * s, 4 * s, (244, 206, 168))
@@ -97,6 +97,7 @@ def bowl(cv, cx, cy, s=1.0, toppings=True, variant=0):
                (34, 66, 52))
     # scallions
     for dx, dy in ((-8, 10), (22, 12), (44, 8), (-40, -2), (78, 6), (2, -4)):
+        dx += (variant - 1) * 7
         cv.circle(cx + dx * s, cy + dy * s, 6 * s, GREEN)
         cv.circle(cx + dx * s, cy + dy * s, 3 * s, (196, 240, 170))
 
@@ -130,6 +131,21 @@ def pot(cv, cx, cy, s=1.0, lid_off=True):
     # bubbles
     for dx, dy in ((-64, 4), (30, -12), (70, 4), (-24, 8)):
         cv.circle(cx + dx * s, cy + dy * s, 5 * s, CREAM, alpha=0.85)
+
+
+def steamer(cv, cx, cy):
+    """Bamboo steamer stack with buns, same footprint as the pot."""
+    cv.ellipse(cx, cy + 118, 108, 15, (30, 16, 14), alpha=0.4)
+    for i, yy in enumerate((cy + 62, cy + 26, cy - 8)):
+        cv.rounded_rect(cx - 100, yy, 200, 42, 14, (216, 172, 112))
+        cv.rect(cx - 100, yy + 30, 200, 8, (176, 128, 74))
+        for dx in range(-84, 92, 24):
+            cv.rect(cx + dx, yy + 6, 5, 26, (190, 144, 88), alpha=0.8)
+    cv.ellipse(cx, cy - 8, 102, 24, (232, 192, 132))
+    for dx in (-56, -18, 22, 58):  # plump buns on top
+        cv.ellipse(cx + dx, cy - 18, 27, 19, WHITE)
+        cv.ellipse(cx + dx - 7, cy - 26, 12, 8, (255, 244, 224))
+        cv.circle(cx + dx, cy - 34, 5, (240, 220, 196))
 
 
 def lantern(cv, cx, cy, s=1.0, color=(232, 84, 52)):
@@ -224,13 +240,21 @@ def draw():
         cv.circle(x, y + 12, 9, GOLD)
         cv.circle(x - 3, y + 9, 3.5, WHITE)
     lantern(cv, 104, 150, 0.92)
-    lantern(cv, 920, 150, 0.92, color=(240, 140, 52))
+    lantern(cv, 924, 138, 0.78, color=(240, 140, 52))
+    # chili string hanging left of the noren (breaks the mirror symmetry)
+    cv.thick_path([(258, 150), (252, 300)], 3.5, 3.5, GREEN_DK)
+    for i in range(6):
+        cy = 176 + i * 24
+        cx = 256 - i * 2 + (10 if i % 2 else -10)
+        cv.polygon([(cx - 8, cy), (cx + 8, cy), (cx + (14 if i % 2 else -14),
+                    cy + 30)], RED)
+        cv.circle(cx, cy, 7, GREEN)
 
     # ---------- stove counter behind ----------
     cv.rect(0, 742, 1024, 70, WOOD_DK)
     cv.rect(0, 742, 1024, 10, WOOD_LT)
-    pot(cv, 178, 648, 1.0)
-    pot(cv, 852, 648, 1.0)
+    pot(cv, 178, 648, 1.0)          # the one ramen pot
+    steamer(cv, 852, 648)           # bamboo steamer stack, not a second pot
     steam(cv, 178, 612, 1.15)
     steam(cv, 852, 612, 1.15)
 
@@ -284,12 +308,12 @@ def draw():
         cv.circle(ex + 4, 434, 3.5, WHITE, alpha=0.9)
         cv.ring(ex, 402, 34, 38, 9, INK, a0=200, a1=340)
     # focused brows, gently angled down toward centre (busy, not angry)
-    cv.thick_path([(408, 348), (448, 356), (484, 362)], 12, 10, INK)
-    cv.thick_path([(616, 348), (576, 356), (540, 362)], 12, 10, INK)
-    # open working grin with one small tooth
+    cv.thick_path([(410, 342), (448, 350), (482, 356)], 10, 9, INK)
+    cv.thick_path([(614, 342), (576, 350), (542, 356)], 10, 9, INK)
+    # cheerful open grin, tongue out in concentration (no fang)
     cv.ellipse(512, 484, 46, 28, INK)
     cv.ellipse(512, 480, 41, 23, (128, 40, 44))
-    cv.polygon([(494, 464), (510, 464), (502, 478)], WHITE)
+    cv.rect(486, 460, 52, 9, WHITE)
     cv.ellipse(512, 496, 23, 10, (244, 130, 140))
     # sweat / effort drops
     for x, y in ((330, 330), (694, 330), (352, 268)):
@@ -309,10 +333,7 @@ def draw():
     # knot + fluttering tails on the right
     cv.circle(682, 318, 22, INK)
     cv.circle(682, 318, 17, WHITE)
-    # one short ribbon tail tucked down behind the knot
-    cv.polygon([(690, 330), (724, 384), (696, 400), (674, 352)], WHITE)
-    cv.thick_path([(690, 330), (724, 384), (696, 400), (674, 352), (690, 330)],
-                  4.5, 4.5, INK, alpha=0.5)
+    cv.circle(682, 318, 7, RED)
 
     # ---------- counter front + foreground bowls ----------
     cv.polygon([(0, 812), (1024, 812), (1024, 1024), (0, 1024)], WOOD)
@@ -323,13 +344,18 @@ def draw():
     # arms 4 + 8 ride in FRONT of the counter so all eight stay countable
     arm(cv, arms[3], w0=52, w1=32)
     arm(cv, arms[7], w0=52, w1=32)
-    for i, bx in enumerate((168, 400, 624, 856)):
-        bowl(cv, bx, 892, 0.92, variant=i)
-        steam(cv, bx, 852, 0.62, alpha=0.38)
+    cv.glow(512, 900, 430, (255, 186, 104), strength=0.4)
+    # serving shelf the foreground bowls actually rest on
+    cv.rect(24, 974, 976, 18, WOOD_LT)
+    cv.rect(24, 992, 976, 10, WOOD_DK)
+    for i, (bx, bs, by) in enumerate(((168, 0.9, 894), (400, 0.95, 888),
+                                      (624, 0.92, 892), (856, 0.88, 896))):
+        bowl(cv, bx, by, bs, variant=i)
+        steam(cv, bx, by - 40, 0.6, alpha=0.38)
 
     # ---------- tools at the eight arm tips ----------
-    # 1 strainer lifting a noodle bundle (tip 228,356)
-    cv.thick_path([(228, 356), (198, 404)], 13, 11, WOOD_DK)
+    # 1 strainer lifting a noodle bundle (tip 228,356 grips the handle)
+    cv.thick_path([(240, 344), (200, 408)], 17, 13, (168, 108, 62))
     cv.ellipse(182, 428, 62, 30, STEEL_DK)
     cv.ellipse(182, 420, 58, 26, STEEL)
     for dx in (-40, -20, 0, 20, 40):
@@ -341,18 +367,24 @@ def draw():
         cv.thick_path(pts, 6.5, 5, NOODLE)
     cv.ellipse(182, 388, 56, 24, NOODLE)
     cv.ellipse(164, 380, 34, 15, (255, 240, 190))
+    # handle redrawn OVER the noodles so the grip reads clearly
+    cv.thick_path([(238, 346), (206, 402)], 16, 12, (168, 108, 62))
+    cv.thick_path([(238, 346), (206, 402)], 6, 5, (205, 150, 96))
     tip(cv, 228, 356, 19)
     # noodle strand flying in an arc to the left serving bowl
     fly = bezier((206, 396), (150, 560), (190, 700), (252, 742), n=40)
     cv.thick_path(fly, 6, 5, NOODLE, alpha=0.95)
     cv.thick_path([(x + 9, y + 4) for x, y in fly], 5, 4, NOODLE, alpha=0.8)
 
-    # 2 ladle dipping into the left pot, handle held at tip 252,552
-    cv.thick_path([(252, 552), (208, 618)], 13, 11, (168, 108, 62))
-    cv.ellipse(202, 632, 30, 19, STEEL_DK)
-    cv.ellipse(202, 628, 26, 15, STEEL)
-    cv.ellipse(202, 627, 20, 11, BROTH)
-    cv.ellipse(195, 624, 8, 4.5, GOLD)
+    # 2 ladle raised from the pot, broth streaming back (tip 252,552)
+    cv.thick_path([(262, 540), (222, 606)], 17, 13, (168, 108, 62))
+    cv.thick_path([(262, 540), (222, 606)], 6, 5, (205, 150, 96))
+    for dx in (-8, 2, 12):  # broth dripping from ladle into the pot
+        cv.thick_path([(216 + dx, 622), (214 + dx, 652)], 4.5, 3, BROTH)
+    cv.ellipse(216, 610, 34, 22, STEEL_DK)
+    cv.ellipse(216, 605, 30, 18, STEEL)
+    cv.ellipse(216, 603, 23, 13, BROTH)
+    cv.ellipse(208, 599, 9, 5, GOLD)
     tip(cv, 252, 552, 18)
 
     # 3 serving bowl left (tip 252,762)
@@ -368,10 +400,13 @@ def draw():
     tip(cv, 392, 796, 17)
 
     # 5 pot lid lifted high right (tip 792,338) + steam burst
-    cv.ellipse(806, 392, 88, 30, STEEL_DK)
-    cv.ellipse(806, 380, 80, 34, STEEL)
-    cv.ellipse(806, 366, 52, 24, (150, 158, 174))
-    cv.ellipse(780, 358, 30, 12, (205, 214, 228), alpha=0.85)
+    cv.ellipse(806, 392, 88, 30, (176, 128, 74))
+    cv.ellipse(806, 380, 80, 34, (216, 172, 112))
+    cv.ellipse(806, 366, 52, 24, (232, 192, 132))
+    for dx in range(-64, 72, 22):
+        cv.thick_path([(806 + dx, 362), (806 + dx * 1.15, 398)], 4, 4,
+                      (190, 144, 88), alpha=0.85)
+    cv.ellipse(780, 358, 30, 12, (246, 220, 172), alpha=0.85)
     cv.circle(806, 350, 15, WOOD_DK)
     cv.circle(801, 345, 5, WOOD_LT)
     for dx in (-52, 0, 52):
@@ -398,8 +433,9 @@ def draw():
     cv.rounded_rect(651, 704, 28, 26, 6, INK)
     cv.rounded_rect(651, 754, 28, 26, 5, CREAM)
     cv.rect(657, 764, 16, 5, RED, alpha=0.85)
-    for dx, dy in ((-44, 96), (-30, 112), (-14, 104), (-2, 120), (-38, 128)):
-        cv.circle(664 + dx, 812 + dy - 96, 4, (214, 84, 52))
+    for dx, dy in ((-44, 84), (-30, 100), (-14, 92), (-2, 108), (-38, 116),
+                   (-22, 128), (-34, 140)):
+        cv.circle(664 + dx, 812 + dy - 84, 4.5, (214, 84, 52))
     tip(cv, 664, 812, 17)
 
     # motion arcs + broth droplets
