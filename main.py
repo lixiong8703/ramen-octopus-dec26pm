@@ -6,6 +6,11 @@ standard library, fully deterministic) and writes /output/entry.png
 so the same program previews locally.
 """
 import os
+import sys
+
+# grader runs `python3 -P -s /bot/main.py`: /bot is off sys.path,
+# so put this file's own directory back before importing scene.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from scene import draw
 
@@ -15,6 +20,9 @@ def main():
     # gate self-check: PNG signature + 1 MiB cap from the competition rules
     assert png[:8] == b"\x89PNG\r\n\x1a\n", "not a PNG"
     assert len(png) <= 1024 * 1024, f"entry.png over 1 MiB: {len(png)}"
+    # IHDR width/height are big-endian at bytes 16..24; gate is 1024x1024
+    assert int.from_bytes(png[16:20], "big") == 1024, "width not 1024"
+    assert int.from_bytes(png[20:24], "big") == 1024, "height not 1024"
     out = "/output/entry.png"
     try:
         os.makedirs("/output", exist_ok=True)
